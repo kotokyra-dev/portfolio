@@ -1,33 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { useLanguage } from '../i18n/context'
 
-const techs = [
-  'React',
-  'TypeScript',
-  'Next.js',
-  'Vite',
-  'Tailwind CSS',
-  'Node.js',
-  'Figma',
-  'Storybook',
-  'Accessibility',
-  'Performance',
-]
-
 /** Радиус, в котором курсор «чувствует» элемент, px. */
 const RADIUS = 190
 /** Максимальное смещение элемента к курсору, px. */
 const MAX_PULL = 12
 
-function Track() {
+function Track({ items }: { items: string[] }) {
   return (
     <ul className="marquee__list">
-      {techs.map((tech) => (
-        <li className="marquee__item" key={tech}>
+      {items.map((item, index) => (
+        <li className="marquee__item" key={`${item}-${index}`}>
           <span className="marquee__star" aria-hidden="true">
             ✦
           </span>
-          {tech}
+          {item}
         </li>
       ))}
     </ul>
@@ -37,6 +24,7 @@ function Track() {
 export function TechMarquee() {
   const { content } = useLanguage()
   const rootRef = useRef<HTMLDivElement>(null)
+  const items = content.marquee
 
   useEffect(() => {
     const root = rootRef.current
@@ -110,9 +98,9 @@ export function TechMarquee() {
   return (
     <div className="marquee" aria-label={content.ui.marqueeLabel} ref={rootRef}>
       <div className="marquee__track">
-        <Track />
+        <Track items={items} />
         <div aria-hidden="true" className="marquee__clone">
-          <Track />
+          <Track items={items} />
         </div>
       </div>
     </div>

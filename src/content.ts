@@ -104,9 +104,153 @@ export type BotContent = {
   botLink: string
 }
 
+export type PlanId = 'landing' | 'brand' | 'shop'
+
+export type BrandConceptId = 'coffee' | 'barber' | 'fashion'
+
+export type ProcessStep = {
+  step: string
+  title: string
+  text: string
+  meta: string
+}
+
+export type ProcessContent = {
+  eyebrow: string
+  title: string
+  lead: string
+  steps: ProcessStep[]
+  promise: {
+    eyebrow: string
+    title: string
+    text: string
+    points: string[]
+    cta: string
+    note: string
+  }
+}
+
+export type ServicePlan = {
+  id: PlanId
+  name: string
+  tagline: string
+  description: string
+  terms: string
+  features: string[]
+  priceNote: string
+  cta: string
+  highlight?: boolean
+  badge?: string
+}
+
+export type ServiceIncludeIcon =
+  | 'design'
+  | 'devices'
+  | 'speed'
+  | 'seo'
+  | 'analytics'
+  | 'a11y'
+
+export type ServiceInclude = {
+  icon: ServiceIncludeIcon
+  title: string
+  text: string
+}
+
+export type FitNeed = PlanId
+export type FitMaterials = 'ready' | 'idea'
+export type FitTiming = 'asap' | 'month' | 'explore'
+
+export type FitQuestion = {
+  id: 'need' | 'materials' | 'timing'
+  question: string
+  options: { value: string; label: string }[]
+}
+
+export type ServicesContent = {
+  eyebrow: string
+  title: string
+  lead: string
+  plans: ServicePlan[]
+  note: string
+  includesEyebrow: string
+  includesTitle: string
+  includes: ServiceInclude[]
+  fit: {
+    eyebrow: string
+    title: string
+    lead: string
+    questions: FitQuestion[]
+    empty: string
+    resultLabel: string
+    resultPrice: string
+    resultIncluded: string
+    points: Record<FitMaterials, string[]>
+    materials: Record<FitMaterials, string>
+    timing: Record<FitTiming, string>
+    cta: string
+  }
+}
+
+export type BrandConcept = {
+  id: BrandConceptId
+  brand: string
+  category: string
+  tagline: string
+  description: string
+  features: string[]
+  plan: PlanId
+  cta: string
+}
+
+export type ConceptsContent = {
+  eyebrow: string
+  title: string
+  lead: string
+  note: string
+  items: BrandConcept[]
+  modalEyebrow: string
+  modalCtaText: string
+  modalCta: string
+  modalNote: string
+  closeLabel: string
+  loading: string
+}
+
+export type ComparisonCard = {
+  id: 'agency' | 'builder' | 'me'
+  name: string
+  tagline: string
+  rows: { label: string; value: string }[]
+  highlight?: boolean
+  badge?: string
+}
+
+export type ComparisonContent = {
+  eyebrow: string
+  title: string
+  lead: string
+  cards: ComparisonCard[]
+  note: string
+}
+
+export type FaqContent = {
+  eyebrow: string
+  title: string
+  lead: string
+  items: { q: string; a: string }[]
+}
+
 export type SiteContent = {
   meta: { title: string; description: string }
   nav: { id: string; label: string }[]
+  marquee: string[]
+  heroChips: string[]
+  process: ProcessContent
+  services: ServicesContent
+  concepts: ConceptsContent
+  comparison: ComparisonContent
+  faq: FaqContent
   profile: {
     name: string
     shortName: string
@@ -156,14 +300,17 @@ export type SiteContent = {
     navLabel: string
     contactCta: string
     heroTitleStart: string
+    heroTitleAccent: string
     heroTitleEnd: string
     heroLead: string
+    getConcept: string
     viewProjects: string
     writeMe: string
     marqueeLabel: string
     aboutEyebrow: string
     aboutTitle: string
     aboutLead: string
+    aboutSign: string
     experienceEyebrow: string
     experienceTitle: string
     experienceLead: string
@@ -202,72 +349,426 @@ export type SiteContent = {
     formSending: string
     formSuccess: string
     formError: string
-  formFallback: string
-  formFallbackHint: string
+    formFallback: string
+    formFallbackHint: string
     formPrivacy: string
     formRequired: string
     formEmailInvalid: string
     formMessageShort: string
     formOr: string
+    formPackage: string
+    formPackageUndecided: string
     footerMadeWith: string
     backToTop: string
     socialsLabel: string
   }
 }
 
-export const sectionIds = ['home', 'about', 'experience', 'skills', 'projects', 'contact'] as const
+export const sectionIds = [
+  'about',
+  'process',
+  'services',
+  'concepts',
+  'projects',
+  'contact',
+] as const
 
 export const siteContent: Record<Language, SiteContent> = {
   ru: {
     meta: {
-      title: 'Yury Kotok — Frontend-разработчик',
+      title: 'Yury Kotok — сайты для брендов, о которых пока мало кто знает',
       description:
-        'Yury Kotok — frontend-разработчик. Создаю быстрые, доступные и аккуратные интерфейсы на React и TypeScript.',
+        'Создаю сайты для брендов, о которых пока мало кто знает: сначала показываю готовый концепт вашего бренда, затем вы решаете, покупать ли. React, TypeScript, Lighthouse 95+.',
     },
     nav: [
-      { id: 'home', label: 'Главная' },
-      { id: 'about', label: 'Обо мне' },
-      { id: 'experience', label: 'Опыт' },
-      { id: 'skills', label: 'Навыки' },
-      { id: 'projects', label: 'Проекты' },
-      { id: 'bot', label: 'Бот' },
+      { id: 'about', label: 'О себе' },
+      { id: 'process', label: 'Процесс' },
+      { id: 'services', label: 'Услуги' },
+      { id: 'concepts', label: 'Концепты' },
+      { id: 'projects', label: 'Работы' },
       { id: 'blog', label: 'Блог' },
       { id: 'contact', label: 'Контакты' },
     ],
+    marquee: [
+      'Концепт до оплаты',
+      'Лендинги',
+      'Сайты брендов',
+      'Каталоги и магазины',
+      'Адаптив 320–1440',
+      'Lighthouse 95+',
+      'SEO-основа',
+      'Аналитика',
+      'Доступность',
+      'React + TypeScript',
+    ],
+    heroChips: ['Концепт бесплатно', 'Адаптив 320–1440', 'Lighthouse 95+'],
+    process: {
+      eyebrow: 'Процесс',
+      title: 'Понятный путь от идеи до готового сайта',
+      lead: 'Четыре прозрачных шага. Вы всегда знаете, что происходит, сколько это займёт и что получите на выходе.',
+      steps: [
+        {
+          step: '01',
+          title: 'Короткий бриф',
+          text: 'Созваниваемся или переписываемся 15–20 минут: чем занимается бренд, для кого сайт и что важно показать в первую очередь.',
+          meta: '15–20 минут',
+        },
+        {
+          step: '02',
+          title: 'Концепт вашего бренда',
+          text: 'Показываю готовый прототип главной страницы с вашим названием, продуктами и текстами. Не макет в вакууме — живой сайт, который можно открыть и потрогать.',
+          meta: '2–4 дня',
+        },
+        {
+          step: '03',
+          title: 'Сборка сайта',
+          text: 'После вашего «да» доводим концепт до полноценного сайта: внутренние страницы, формы, каталог или запись, аналитика. Показываю прогресс каждые пару дней.',
+          meta: 'от 1 до 5 недель',
+        },
+        {
+          step: '04',
+          title: 'Запуск и поддержка',
+          text: 'Публикуем на вашем домене, подключаем почту и аналитику, передаю доступы и короткую инструкцию. Остаюсь на связи после запуска.',
+          meta: 'запуск за 1 день',
+        },
+      ],
+      promise: {
+        eyebrow: 'Почему так',
+        title: 'Вы видите сайт до того, как платите',
+        text: 'Обычно сайт покупают «вслепую» по портфолио и обещаниям. Я делаю наоборот: собираю концепт под ваш бренд и показываю его в деле. Понравится — доводим до полноценного сайта. Нет — вы ничего не теряете.',
+        points: [
+          'Концепт главной страницы — до оплаты и договора',
+          'Фиксированная смета после брифа — без сюрпризов в конце',
+          'Оплата поэтапно: аванс после концепта, остаток — после сдачи',
+        ],
+        cta: 'Хочу увидеть концепт',
+        note: 'Отвечаю в течение рабочего дня',
+      },
+    },
+    services: {
+      eyebrow: 'Услуги',
+      title: 'Форматы работы под задачу бренда',
+      lead: 'От одностраничника до каталога с корзиной. Не знаете, что выбрать, — пройдите подбор за 30 секунд ниже.',
+      plans: [
+        {
+          id: 'landing',
+          name: 'Лендинг',
+          tagline: 'Одна страница, которая продаёт',
+          description:
+            'Для запуска продукта, услуги или нового направления: сильный первый экран, структура оффера, формы заявки и понятные призывы к действию.',
+          terms: 'от 1 недели',
+          features: [
+            'Индивидуальный дизайн под бренд',
+            'Структура и тексты оффера',
+            'Адаптив 320–1440 px',
+            'Форма заявки и мессенджеры',
+            'SEO-основа и аналитика',
+          ],
+          priceNote: 'Стоимость — после короткого брифа',
+          cta: 'Обсудить проект',
+        },
+        {
+          id: 'brand',
+          name: 'Сайт бренда',
+          tagline: 'Полноценное представительство в сети',
+          description:
+            'Для бренда, которому нужен сайт «как у больших»: главная, о бренде, услуги или коллекции, блог или новости, контакты. Всё, чтобы вызывать доверие с первого визита.',
+          terms: 'от 2–3 недель',
+          features: [
+            'До 5–7 страниц под ваш бренд',
+            'Единый визуальный язык и типографика',
+            'Каталог, услуги или портфолио',
+            'Формы, карта, мессенджеры',
+            'Базовая SEO-структура и аналитика',
+            'Инструкция по правкам',
+          ],
+          priceNote: 'Стоимость — после короткого брифа',
+          cta: 'Обсудить проект',
+          highlight: true,
+          badge: 'Чаще всего выбирают',
+        },
+        {
+          id: 'shop',
+          name: 'Каталог или магазин',
+          tagline: 'Витрина, которая работает',
+          description:
+            'Для тех, кто продаёт товары или принимает записи онлайн: каталог с фильтрами, карточки товаров, корзина и оформление заказа или записи.',
+          terms: 'от 3–5 недель',
+          features: [
+            'Каталог с категориями и фильтрами',
+            'Карточки товаров и варианты',
+            'Корзина и оформление заказа',
+            'Онлайн-оплата или запись',
+            'Интеграция с Telegram или CRM',
+            'Аналитика продаж',
+          ],
+          priceNote: 'Стоимость — после короткого брифа',
+          cta: 'Обсудить проект',
+        },
+      ],
+      note: 'Точная смета и сроки — после короткого брифа. Оплата поэтапно, всё фиксируем до старта.',
+      includesEyebrow: 'Включено',
+      includesTitle: 'Что входит в каждый проект',
+      includes: [
+        {
+          icon: 'design',
+          title: 'Дизайн под бренд',
+          text: 'Не шаблон: палитра, шрифты и сетка собираются вокруг вашего бренда.',
+        },
+        {
+          icon: 'devices',
+          title: 'Адаптив 320–1440 px',
+          text: 'Сайт одинаково аккуратен на смартфоне, планшете и большом мониторе.',
+        },
+        {
+          icon: 'speed',
+          title: 'Скорость и Lighthouse 95+',
+          text: 'Быстрая загрузка, оптимизированные изображения и плавные анимации.',
+        },
+        {
+          icon: 'seo',
+          title: 'SEO-основа',
+          text: 'Семантическая вёрстка, мета-теги, Open Graph, sitemap и robots.txt.',
+        },
+        {
+          icon: 'analytics',
+          title: 'Аналитика и события',
+          text: 'Яндекс.Метрика или GA4, цели на заявки и клики по кнопкам.',
+        },
+        {
+          icon: 'a11y',
+          title: 'Доступность и клавиатура',
+          text: 'Контраст, фокус, корректные подписи и поддержка reduced-motion.',
+        },
+      ],
+      fit: {
+        eyebrow: 'Подбор',
+        title: 'Подбор формата за 30 секунд',
+        lead: 'Три коротких вопроса — и я покажу, какой формат сайта подойдёт вашему бренду, сколько времени займёт и что войдёт.',
+        questions: [
+          {
+            id: 'need',
+            question: 'Что нужно вашему бренду?',
+            options: [
+              { value: 'landing', label: 'Одностраничный сайт для запуска' },
+              { value: 'brand', label: 'Полноценный сайт бренда' },
+              { value: 'shop', label: 'Каталог или интернет-магазин' },
+            ],
+          },
+          {
+            id: 'materials',
+            question: 'Что уже есть?',
+            options: [
+              { value: 'ready', label: 'Логотип, фото и тексты готовы' },
+              { value: 'idea', label: 'Есть идея, но материалов пока нет' },
+            ],
+          },
+          {
+            id: 'timing',
+            question: 'Когда нужен сайт?',
+            options: [
+              { value: 'asap', label: 'Как можно скорее' },
+              { value: 'month', label: 'В течение месяца' },
+              { value: 'explore', label: 'Просто присматриваюсь' },
+            ],
+          },
+        ],
+        empty: 'Выберите вариант — результат появится здесь.',
+        resultLabel: 'Рекомендую',
+        resultPrice: 'Стоимость — после короткого брифа',
+        resultIncluded: 'Что войдёт в работу',
+        points: {
+          ready: [
+            'Сборка по готовым материалам',
+            'Правки на каждом этапе',
+            'Запуск и передача доступов',
+          ],
+          idea: [
+            'Помогу с текстами и структурой',
+            'Подберу референсы и визуальный язык',
+            'Правки на каждом этапе',
+          ],
+        },
+        materials: {
+          ready: 'Материалы готовы — стартуем сразу после брифа.',
+          idea: 'Материалов пока нет — помогу собрать структуру и подскажу, что подготовить.',
+        },
+        timing: {
+          asap: 'Срок «как можно скорее»: предлагаю ближайший свободный слот.',
+          month: 'Успеваем в течение месяца — план подстроим под ваши даты.',
+          explore: 'Без спешки: сначала покажу концепт, а вы спокойно решите.',
+        },
+        cta: 'Обсудить проект',
+      },
+    },
+    concepts: {
+      eyebrow: 'Концепты',
+      title: 'Посмотрите, каким может быть сайт вашего бренда',
+      lead: 'Три интерактивных концепта для вымышленных брендов — открываются как настоящие сайты. Покликайте меню, корзину и запись: так же будет работать ваш сайт.',
+      note: 'Все бренды и товары в концептах вымышленные — это демонстрация дизайна и функциональности.',
+      items: [
+        {
+          id: 'coffee',
+          brand: 'ПАР',
+          category: 'Кофейня',
+          tagline: 'Кофе и завтраки в центре города',
+          description:
+            'Сайт кофейни с меню по категориям, сбором заказа и картой расположения.',
+          features: ['Меню по категориям', 'Сбор заказа', 'Часы работы и адрес'],
+          plan: 'landing',
+          cta: 'Открыть концепт',
+        },
+        {
+          id: 'barber',
+          brand: 'КЛИНОК',
+          category: 'Барбершоп',
+          tagline: 'Стрижки и борода в мужской атмосфере',
+          description:
+            'Сайт барбершопа с услугами и ценами, записью к мастеру и подтверждением времени.',
+          features: ['Услуги и цены', 'Выбор мастера и времени', 'Подтверждение записи'],
+          plan: 'brand',
+          cta: 'Открыть концепт',
+        },
+        {
+          id: 'fashion',
+          brand: 'ПОЛЕ',
+          category: 'Бренд одежды',
+          tagline: 'Базовая одежда из натуральных тканей',
+          description:
+            'Минималистичный магазин одежды с фильтрами, размерами, корзиной и оформлением заказа.',
+          features: ['Фильтры и размеры', 'Корзина и количество', 'Оформление заказа'],
+          plan: 'shop',
+          cta: 'Открыть концепт',
+        },
+      ],
+      modalEyebrow: 'Концепт бренда',
+      modalCtaText: 'Хочу такой сайт для своего бренда',
+      modalCta: 'Хочу такой сайт',
+      modalNote:
+        'Концепт выше — пример. Для вашего бренда я соберу такой же по смыслу и качеству, только с вашими названием, продуктами и текстами.',
+      closeLabel: 'Закрыть концепт',
+      loading: 'Загружаю концепт…',
+    },
+    comparison: {
+      eyebrow: 'Сравнение',
+      title: 'Почему со мной проще, чем с агентством или конструктором',
+      lead: 'Без наценки за отдел продаж и без месяцев ожидания. При этом — индивидуальный дизайн и код, который не стыдно открыть.',
+      cards: [
+        {
+          id: 'agency',
+          name: 'Студия или агентство',
+          tagline: 'Дорого и долго',
+          rows: [
+            { label: 'Срок', value: '2–4 месяца' },
+            { label: 'Цена', value: 'В несколько раз выше' },
+            { label: 'Кто ведёт проект', value: 'Менеджер, дизайнер, разработчик' },
+            { label: 'Что видите до оплаты', value: 'Презентация и договор' },
+            { label: 'Правки', value: 'По регламенту и за доплату' },
+          ],
+        },
+        {
+          id: 'builder',
+          name: 'Конструктор сайтов',
+          tagline: 'Быстро и дёшево, но узнаваемо',
+          rows: [
+            { label: 'Срок', value: 'Неделя, если разберётесь' },
+            { label: 'Цена', value: 'Подписка навсегда' },
+            { label: 'Кто ведёт проект', value: 'Вы сами' },
+            { label: 'Что видите до оплаты', value: 'Шаблон из каталога' },
+            { label: 'Правки', value: 'Ограничены возможностями шаблона' },
+          ],
+        },
+        {
+          id: 'me',
+          name: 'Yury Kotok',
+          tagline: 'Концепт до оплаты — результат как у больших',
+          rows: [
+            { label: 'Срок', value: 'От 1 до 5 недель' },
+            { label: 'Цена', value: 'Фиксированная смета после брифа' },
+            { label: 'Кто ведёт проект', value: 'Я — от идеи до запуска' },
+            { label: 'Что видите до оплаты', value: 'Готовый концепт вашего бренда' },
+            { label: 'Правки', value: 'Спокойно на каждом этапе' },
+          ],
+          highlight: true,
+          badge: 'Выгоднее всего',
+        },
+      ],
+      note: 'Цены и сроки студий — средние по рынку; зависят от задач и подрядчика.',
+    },
+    faq: {
+      eyebrow: 'Вопросы',
+      title: 'Частые вопросы о работе',
+      lead: 'Коротко о том, как всё устроено. Если не нашли ответ — напишите, отвечу лично.',
+      items: [
+        {
+          q: 'Что такое «концепт до оплаты»?',
+          a: 'Я собираю прототип главной страницы с вашим названием, продуктами и текстами и показываю его в браузере. Вы видите реальный сайт, а не картинку, и только потом решаете, работать ли дальше.',
+        },
+        {
+          q: 'Сколько стоит концепт?',
+          a: 'Ничего. Концепт бесплатный и остаётся у вас как пример. Если решите заказывать полноценный сайт — зачтём его в работу.',
+        },
+        {
+          q: 'А если концепт мне не понравится?',
+          a: 'Вы просто ничего не платите и не обязаны объяснять причину. По желанию могу прислать короткий разбор, что можно улучшить.',
+        },
+        {
+          q: 'Сколько стоит сайт?',
+          a: 'Зависит от формата и объёма. После короткого брифа я называю фиксированную смету и сроки — сумма не меняется по ходу работы.',
+        },
+        {
+          q: 'Как проходит оплата?',
+          a: 'Поэтапно: аванс после утверждения концепта, затем оплата после сборки и запуска. Все этапы и суммы прописаны заранее.',
+        },
+        {
+          q: 'У меня нет текстов и фото. Что делать?',
+          a: 'Это нормально. Помогу собрать структуру, подскажу, какие фото нужны, и напишу или отредактирую тексты. Можно стартовать только с идеи.',
+        },
+        {
+          q: 'На чём делаете сайты и где они будут работать?',
+          a: 'React и TypeScript, сборка через Vite. Размещаю на Vercel или вашем хостинге, подключаю домен, почту и аналитику. Код остаётся у вас.',
+        },
+        {
+          q: 'Что после запуска?',
+          a: 'Передаю доступы и короткую инструкцию, помогаю с правками в первый месяц. Дальше можно продлить поддержку или вносить изменения самостоятельно.',
+        },
+      ],
+    },
     profile: {
       name: 'Yury Kotok',
       shortName: 'Юрий',
       initials: 'YK',
-      role: 'Frontend-разработчик',
-      availability: 'Открыт к новым проектам',
+      role: 'Сайты для брендов',
+      availability: 'Свободен для новых проектов',
       location: 'Работаю удалённо',
       email: 'kotokyura@gmail.com',
       telegram: 'https://t.me/ktk314',
       about: [
-        'Меня зовут Yury, я frontend-разработчик: превращаю макеты и идеи в быстрые, доступные интерфейсы на React и TypeScript.',
-        'Люблю аккуратный код, продуманную анимацию и детали, которые замечаешь не сразу — но чувствуешь каждый день.',
+        'Меня зовут Yury, я делаю сайты для брендов, о которых пока мало кто знает. Пять лет в продуктовой разработке: React, TypeScript, внимание к деталям и скорости.',
+        'Мой подход простой: сначала показываю готовый концепт вашего бренда — с вашим названием, продуктами и текстами. Вы видите сайт в деле и только потом решаете, покупать ли.',
+        'Работаю без посредников: вы общаетесь напрямую с тем, кто придумывает дизайн и пишет код. Поэтому решения принимаются быстро, а результат получается аккуратным и недорогим.',
       ],
       stats: [
         { value: '5+', label: 'лет в разработке' },
-        { value: '30+', label: 'завершённых проектов' },
-        { value: '12', label: 'довольных клиентов' },
+        { value: '30+', label: 'сайтов и интерфейсов' },
+        { value: '0 ₽', label: 'за первый концепт' },
       ],
     },
     facts: [
       {
         icon: 'code',
-        title: 'Чистый код',
-        text: 'TypeScript, понятная архитектура и тесты там, где они нужны.',
+        title: 'Не шаблон',
+        text: 'Дизайн и вёрстка собираются под ваш бренд: палитра, шрифты, структура.',
       },
       {
         icon: 'spark',
-        title: 'Внимание к деталям',
-        text: 'Микроанимации, состояния и типографика — до последнего пикселя.',
+        title: 'Концепт до оплаты',
+        text: 'Сначала вы видите готовый сайт своего бренда — потом решаете, покупать ли.',
       },
       {
         icon: 'gauge',
         title: 'Скорость',
-        text: 'Оптимизация загрузки и рендера: Lighthouse 95+ на реальных проектах.',
+        text: 'Lighthouse 95+, быстрая загрузка и адаптив от 320 до 1440 px.',
       },
     ],
     experience: [
@@ -791,18 +1292,21 @@ export const siteContent: Record<Language, SiteContent> = {
       menuOpen: 'Открыть меню',
       menuClose: 'Закрыть меню',
       navLabel: 'Основная навигация',
-      contactCta: 'Связаться',
-      heroTitleStart: 'Привет, я',
-      heroTitleEnd: 'Создаю интерфейсы, которыми приятно пользоваться.',
+      contactCta: 'Получить концепт',
+      heroTitleStart: 'Сайты для',
+      heroTitleAccent: 'брендов,',
+      heroTitleEnd: 'о которых пока мало кто знает.',
       heroLead:
-        'Frontend-разработчик, работаю удалённо. Проектирую и собираю быстрые, доступные и аккуратные веб-приложения на React и TypeScript.',
-      viewProjects: 'Смотреть проекты',
+        'Сначала показываю готовый концепт сайта вашего бренда — вы смотрите, трогаете и только потом решаете, покупать ли. Дизайн, код и запуск — без агентств и переплат.',
+      getConcept: 'Получить концепт сайта',
+      viewProjects: 'Смотреть концепты',
       writeMe: 'Написать мне',
-      marqueeLabel: 'Технологии',
-      aboutEyebrow: 'Обо мне',
-      aboutTitle: 'Разработчик, который думает о продукте',
+      marqueeLabel: 'Что умею и что важно',
+      aboutEyebrow: 'О себе',
+      aboutTitle: 'Разработчик, который сначала показывает результат',
       aboutLead:
-        'Не просто переношу макеты в код — помогаю сделать продукт понятнее и быстрее.',
+        'Не продаю обещаниями — показываю готовый сайт вашего бренда и даю решить без давления.',
+      aboutSign: 'Yury Kotok · отвечаю лично, без менеджеров',
       experienceEyebrow: 'Опыт',
       experienceTitle: 'Пять лет в продуктовой разработке',
       experienceLead:
@@ -819,10 +1323,10 @@ export const siteContent: Record<Language, SiteContent> = {
       skillsTitle: 'Технологии, с которыми работаю каждый день',
       skillsLead:
         'Подбираю инструменты под задачу, а не наоборот — от прототипа до продакшена.',
-      projectsEyebrow: 'Проекты',
-      projectsTitle: 'Несколько работ, которыми горжусь',
+      projectsEyebrow: 'Работы',
+      projectsTitle: 'Проекты, которые можно открыть прямо сейчас',
       projectsLead:
-        'От аналитических панелей до дизайн-систем. Каждый проект — про реальную задачу и измеримый результат.',
+        'Живые демо и реальные задачи: от аналитических панелей до магазинов и сервисов. Каждый можно покликать.',
       demo: 'Демо',
       code: 'Код',
       caseCta: 'Кейс',
@@ -832,16 +1336,16 @@ export const siteContent: Record<Language, SiteContent> = {
       caseResult: 'Результат',
       caseClose: 'Закрыть кейс',
       contactEyebrow: 'Контакты',
-      contactTitle: 'Давайте сделаем что-то классное',
+      contactTitle: 'Расскажите о бренде — пришлю концепт',
       contactLead:
-        'Открыт к новым проектам и интересным задачам. Отвечаю в течение рабочего дня.',
+        'Напишите пару слов о задаче. В ответ пришлю вопросы для брифа или сразу первый набросок концепта. Отвечаю в течение рабочего дня.',
       telegramCta: 'Написать в Telegram',
       formName: 'Имя',
       formEmail: 'Email',
       formMessage: 'Сообщение',
       formNamePlaceholder: 'Как к вам обращаться',
       formEmailPlaceholder: 'you@example.com',
-      formMessagePlaceholder: 'Пара слов о задаче, сроках и бюджете',
+      formMessagePlaceholder: 'Пара слов о бренде, задаче и сроках',
       formSubmit: 'Отправить сообщение',
       formSending: 'Отправляю…',
       formSuccess: 'Сообщение отправлено. Отвечу в течение рабочего дня.',
@@ -853,6 +1357,8 @@ export const siteContent: Record<Language, SiteContent> = {
       formEmailInvalid: 'Проверьте адрес почты',
       formMessageShort: 'Минимум 10 символов',
       formOr: 'или',
+      formPackage: 'Что вам нужно?',
+      formPackageUndecided: 'Пока не определился — подскажите',
       footerMadeWith: 'Сделано на React + Vite',
       backToTop: 'Наверх',
       socialsLabel: 'Социальные сети',
@@ -860,54 +1366,399 @@ export const siteContent: Record<Language, SiteContent> = {
   },
   en: {
     meta: {
-      title: 'Yury Kotok — Frontend Developer',
+      title: 'Yury Kotok — websites for brands few people know yet',
       description:
-        'Yury Kotok — frontend developer building fast, accessible and polished interfaces with React and TypeScript.',
+        'I build websites for brands few people know yet: first I show a ready-made concept of your brand, then you decide whether to buy. React, TypeScript, Lighthouse 95+.',
     },
     nav: [
-      { id: 'home', label: 'Home' },
       { id: 'about', label: 'About' },
-      { id: 'experience', label: 'Experience' },
-      { id: 'skills', label: 'Skills' },
-      { id: 'projects', label: 'Projects' },
-      { id: 'bot', label: 'Bot' },
+      { id: 'process', label: 'Process' },
+      { id: 'services', label: 'Services' },
+      { id: 'concepts', label: 'Concepts' },
+      { id: 'projects', label: 'Work' },
       { id: 'blog', label: 'Blog' },
       { id: 'contact', label: 'Contact' },
     ],
+    marquee: [
+      'Concept before payment',
+      'Landing pages',
+      'Brand websites',
+      'Catalogues & stores',
+      'Responsive 320–1440',
+      'Lighthouse 95+',
+      'SEO foundation',
+      'Analytics',
+      'Accessibility',
+      'React + TypeScript',
+    ],
+    heroChips: ['Free concept', 'Responsive 320–1440', 'Lighthouse 95+'],
+    process: {
+      eyebrow: 'Process',
+      title: 'A clear path from idea to a finished website',
+      lead: 'Four transparent steps. You always know what is happening, how long it takes and what you get in the end.',
+      steps: [
+        {
+          step: '01',
+          title: 'Short brief',
+          text: 'We talk for 15–20 minutes or exchange messages: what the brand does, who the site is for and what should come first.',
+          meta: '15–20 minutes',
+        },
+        {
+          step: '02',
+          title: 'Your brand concept',
+          text: 'I show a ready-made prototype of the home page with your name, products and copy. Not a mockup in a vacuum — a live site you can open and click.',
+          meta: '2–4 days',
+        },
+        {
+          step: '03',
+          title: 'Building the site',
+          text: 'Once you say yes, we turn the concept into a full website: inner pages, forms, catalogue or booking, analytics. I share progress every couple of days.',
+          meta: '1 to 5 weeks',
+        },
+        {
+          step: '04',
+          title: 'Launch and support',
+          text: 'We publish on your domain, connect email and analytics, and I hand over access and a short guide. I stay in touch after launch.',
+          meta: 'launch in 1 day',
+        },
+      ],
+      promise: {
+        eyebrow: 'Why it works',
+        title: 'You see the website before you pay',
+        text: 'Usually people buy a website blind, based on a portfolio and promises. I do the opposite: I build a concept for your brand and show it in action. If you like it, we turn it into a full site. If not, you lose nothing.',
+        points: [
+          'Home page concept before any payment or contract',
+          'Fixed quote after the brief — no surprises at the end',
+          'Staged payments: deposit after the concept, balance on delivery',
+        ],
+        cta: 'I want to see a concept',
+        note: 'I reply within one business day',
+      },
+    },
+    services: {
+      eyebrow: 'Services',
+      title: 'Formats for the job your brand needs',
+      lead: 'From a one-page site to a catalogue with a cart. Not sure what to pick? Try the 30-second picker below.',
+      plans: [
+        {
+          id: 'landing',
+          name: 'Landing page',
+          tagline: 'One page that sells',
+          description:
+            'For a product launch, a service or a new direction: a strong first screen, clear offer structure, enquiry forms and obvious calls to action.',
+          terms: 'from 1 week',
+          features: [
+            'Custom design for your brand',
+            'Offer structure and copy',
+            'Responsive 320–1440 px',
+            'Enquiry form and messengers',
+            'SEO foundation and analytics',
+          ],
+          priceNote: 'Price — after a short brief',
+          cta: 'Discuss the project',
+        },
+        {
+          id: 'brand',
+          name: 'Brand website',
+          tagline: 'A proper home online',
+          description:
+            'For a brand that needs a site like the big players have: home, about, services or collections, blog or news, contacts. Everything to earn trust from the first visit.',
+          terms: 'from 2–3 weeks',
+          features: [
+            'Up to 5–7 pages for your brand',
+            'Consistent visual language and typography',
+            'Catalogue, services or portfolio',
+            'Forms, map, messengers',
+            'Basic SEO structure and analytics',
+            'Guide for making edits',
+          ],
+          priceNote: 'Price — after a short brief',
+          cta: 'Discuss the project',
+          highlight: true,
+          badge: 'Most chosen',
+        },
+        {
+          id: 'shop',
+          name: 'Catalogue or store',
+          tagline: 'A showcase that works',
+          description:
+            'For those who sell products or take bookings online: a catalogue with filters, product cards, a cart and checkout or booking.',
+          terms: 'from 3–5 weeks',
+          features: [
+            'Catalogue with categories and filters',
+            'Product cards and variants',
+            'Cart and checkout',
+            'Online payment or booking',
+            'Telegram or CRM integration',
+            'Sales analytics',
+          ],
+          priceNote: 'Price — after a short brief',
+          cta: 'Discuss the project',
+        },
+      ],
+      note: 'Exact quote and timeline — after a short brief. Staged payments, everything agreed before we start.',
+      includesEyebrow: 'Included',
+      includesTitle: 'What every project includes',
+      includes: [
+        {
+          icon: 'design',
+          title: 'Brand-led design',
+          text: 'Not a template: palette, fonts and grid are built around your brand.',
+        },
+        {
+          icon: 'devices',
+          title: 'Responsive 320–1440 px',
+          text: 'The site looks equally sharp on a phone, tablet and large monitor.',
+        },
+        {
+          icon: 'speed',
+          title: 'Speed and Lighthouse 95+',
+          text: 'Fast loading, optimised images and smooth animations.',
+        },
+        {
+          icon: 'seo',
+          title: 'SEO foundation',
+          text: 'Semantic markup, meta tags, Open Graph, sitemap and robots.txt.',
+        },
+        {
+          icon: 'analytics',
+          title: 'Analytics and events',
+          text: 'Yandex.Metrica or GA4, goals for enquiries and button clicks.',
+        },
+        {
+          icon: 'a11y',
+          title: 'Accessibility and keyboard',
+          text: 'Contrast, focus, proper labels and reduced-motion support.',
+        },
+      ],
+      fit: {
+        eyebrow: 'Picker',
+        title: 'Pick a format in 30 seconds',
+        lead: 'Three quick questions — and I will show which site format suits your brand, how long it takes and what is included.',
+        questions: [
+          {
+            id: 'need',
+            question: 'What does your brand need?',
+            options: [
+              { value: 'landing', label: 'A one-page site for a launch' },
+              { value: 'brand', label: 'A full brand website' },
+              { value: 'shop', label: 'A catalogue or online store' },
+            ],
+          },
+          {
+            id: 'materials',
+            question: 'What do you already have?',
+            options: [
+              { value: 'ready', label: 'Logo, photos and copy are ready' },
+              { value: 'idea', label: 'I have an idea, no materials yet' },
+            ],
+          },
+          {
+            id: 'timing',
+            question: 'When do you need the site?',
+            options: [
+              { value: 'asap', label: 'As soon as possible' },
+              { value: 'month', label: 'Within a month' },
+              { value: 'explore', label: 'Just looking around' },
+            ],
+          },
+        ],
+        empty: 'Pick an option — the result will appear here.',
+        resultLabel: 'I recommend',
+        resultPrice: 'Price — after a short brief',
+        resultIncluded: 'What is included',
+        points: {
+          ready: [
+            'Built from your ready materials',
+            'Revisions at every stage',
+            'Launch and access handover',
+          ],
+          idea: [
+            'Help with copy and structure',
+            'References and visual direction',
+            'Revisions at every stage',
+          ],
+        },
+        materials: {
+          ready: 'Materials are ready — we start right after the brief.',
+          idea: 'No materials yet — I will help with the structure and tell you what to prepare.',
+        },
+        timing: {
+          asap: 'As soon as possible: I will offer the nearest free slot.',
+          month: 'We will make it within a month — the plan adjusts to your dates.',
+          explore: 'No rush: first I show a concept, then you decide calmly.',
+        },
+        cta: 'Discuss the project',
+      },
+    },
+    concepts: {
+      eyebrow: 'Concepts',
+      title: 'See what your brand website could look like',
+      lead: 'Three interactive concepts for fictional brands — they open like real websites. Click around the menu, cart and booking: your site will work the same way.',
+      note: 'All brands and products in the concepts are fictional — they demonstrate design and functionality.',
+      items: [
+        {
+          id: 'coffee',
+          brand: 'PAR',
+          category: 'Coffee shop',
+          tagline: 'Coffee and breakfast in the city centre',
+          description:
+            'A coffee shop website with a category menu, order builder and location map.',
+          features: ['Menu by category', 'Order builder', 'Opening hours and address'],
+          plan: 'landing',
+          cta: 'Open concept',
+        },
+        {
+          id: 'barber',
+          brand: 'KLINOK',
+          category: 'Barbershop',
+          tagline: "Cuts and beard grooming in a proper men's club",
+          description:
+            'A barbershop website with services and prices, booking with a barber and time confirmation.',
+          features: ['Services and prices', 'Choose barber and time', 'Booking confirmation'],
+          plan: 'brand',
+          cta: 'Open concept',
+        },
+        {
+          id: 'fashion',
+          brand: 'POLE',
+          category: 'Clothing brand',
+          tagline: 'Everyday essentials in natural fabrics',
+          description:
+            'A minimal clothing store with filters, sizes, a cart and checkout.',
+          features: ['Filters and sizes', 'Cart and quantity', 'Checkout'],
+          plan: 'shop',
+          cta: 'Open concept',
+        },
+      ],
+      modalEyebrow: 'Brand concept',
+      modalCtaText: 'I want a website like this for my brand',
+      modalCta: 'I want a site like this',
+      modalNote:
+        'The concept above is an example. For your brand I will build one with the same spirit and quality — with your name, products and copy.',
+      closeLabel: 'Close concept',
+      loading: 'Loading concept…',
+    },
+    comparison: {
+      eyebrow: 'Comparison',
+      title: 'Why this is easier than an agency or a website builder',
+      lead: 'No sales-department markup and no months of waiting. Yet still custom design and code you are not ashamed to show.',
+      cards: [
+        {
+          id: 'agency',
+          name: 'Studio or agency',
+          tagline: 'Expensive and slow',
+          rows: [
+            { label: 'Timeline', value: '2–4 months' },
+            { label: 'Price', value: 'Several times higher' },
+            { label: 'Who runs the project', value: 'Manager, designer, developer' },
+            { label: 'What you see before paying', value: 'A pitch deck and a contract' },
+            { label: 'Revisions', value: 'By the book, for an extra fee' },
+          ],
+        },
+        {
+          id: 'builder',
+          name: 'Website builder',
+          tagline: 'Fast and cheap, but recognisable',
+          rows: [
+            { label: 'Timeline', value: 'A week, if you figure it out' },
+            { label: 'Price', value: 'A subscription forever' },
+            { label: 'Who runs the project', value: 'You do' },
+            { label: 'What you see before paying', value: 'A template from the gallery' },
+            { label: 'Revisions', value: 'Limited by the template' },
+          ],
+        },
+        {
+          id: 'me',
+          name: 'Yury Kotok',
+          tagline: 'Concept before payment, result like the big names',
+          rows: [
+            { label: 'Timeline', value: '1 to 5 weeks' },
+            { label: 'Price', value: 'Fixed quote after the brief' },
+            { label: 'Who runs the project', value: 'Me — from idea to launch' },
+            { label: 'What you see before paying', value: 'A ready concept of your brand' },
+            { label: 'Revisions', value: 'Calmly, at every stage' },
+          ],
+          highlight: true,
+          badge: 'Best value',
+        },
+      ],
+      note: 'Studio prices and timelines are market averages; they depend on the scope and the contractor.',
+    },
+    faq: {
+      eyebrow: 'Questions',
+      title: 'Frequently asked questions',
+      lead: 'The short version of how it all works. If your question is not here — write to me, I answer personally.',
+      items: [
+        {
+          q: 'What is “concept before payment”?',
+          a: 'I build a prototype of the home page with your name, products and copy and show it in the browser. You see a real website, not a picture, and only then decide whether to continue.',
+        },
+        {
+          q: 'How much does the concept cost?',
+          a: 'Nothing. The concept is free and stays with you as an example. If you decide to order a full website, we count it towards the project.',
+        },
+        {
+          q: 'What if I do not like the concept?',
+          a: 'You simply pay nothing and do not have to explain why. If you want, I can send a short note on what could be improved.',
+        },
+        {
+          q: 'How much does a website cost?',
+          a: 'It depends on the format and scope. After a short brief I give a fixed quote and timeline — the sum does not change during the work.',
+        },
+        {
+          q: 'How do payments work?',
+          a: 'In stages: a deposit after the concept is approved, then payment after the build and launch. Every stage and amount is agreed upfront.',
+        },
+        {
+          q: 'I have no copy or photos. What now?',
+          a: 'That is normal. I will help with the structure, tell you which photos are needed and write or edit the copy. We can start from just an idea.',
+        },
+        {
+          q: 'What do you build with, and where will the site run?',
+          a: 'React and TypeScript, bundled with Vite. I deploy to Vercel or your hosting, connect the domain, email and analytics. The code stays with you.',
+        },
+        {
+          q: 'What happens after launch?',
+          a: 'I hand over access and a short guide and help with edits during the first month. After that you can extend support or make changes yourself.',
+        },
+      ],
+    },
     profile: {
       name: 'Yury Kotok',
       shortName: 'Yury',
       initials: 'YK',
-      role: 'Frontend Developer',
-      availability: 'Open to new projects',
+      role: 'Websites for brands',
+      availability: 'Available for new projects',
       location: 'Working remotely',
       email: 'kotokyura@gmail.com',
       telegram: 'https://t.me/ktk314',
       about: [
-        "I'm Yury, a frontend developer who turns designs and ideas into fast, accessible interfaces with React and TypeScript.",
-        "I care about clean code, thoughtful motion and the details you don't notice at first — but feel every day.",
+        'My name is Yury, and I build websites for brands few people know yet. Five years in product development: React, TypeScript, attention to detail and speed.',
+        'My approach is simple: first I show a ready concept of your brand — with your name, products and copy. You see the site in action and only then decide whether to buy.',
+        'No middlemen: you talk directly to the person who designs and writes the code. That is why decisions are fast and the result is sharp and affordable.',
       ],
       stats: [
-        { value: '5+', label: 'years of experience' },
-        { value: '30+', label: 'projects delivered' },
-        { value: '12', label: 'happy clients' },
+        { value: '5+', label: 'years in development' },
+        { value: '30+', label: 'sites and interfaces' },
+        { value: '$0', label: 'for the first concept' },
       ],
     },
     facts: [
       {
         icon: 'code',
-        title: 'Clean code',
-        text: 'TypeScript, clear architecture and tests where they matter.',
+        title: 'Never a template',
+        text: 'Design and markup are built around your brand: palette, fonts, structure.',
       },
       {
         icon: 'spark',
-        title: 'Attention to detail',
-        text: 'Micro-interactions, states and typography — down to the last pixel.',
+        title: 'Concept before payment',
+        text: 'You see a ready website for your brand first — then decide whether to buy.',
       },
       {
         icon: 'gauge',
-        title: 'Performance',
-        text: 'Optimised loading and rendering: Lighthouse 95+ on real projects.',
+        title: 'Speed',
+        text: 'Lighthouse 95+, fast loading and responsive from 320 to 1440 px.',
       },
     ],
     experience: [
@@ -1430,18 +2281,21 @@ export const siteContent: Record<Language, SiteContent> = {
       menuOpen: 'Open menu',
       menuClose: 'Close menu',
       navLabel: 'Main navigation',
-      contactCta: 'Get in touch',
-      heroTitleStart: "Hi, I'm",
-      heroTitleEnd: 'I build interfaces people enjoy using.',
+      contactCta: 'Get a concept',
+      heroTitleStart: 'Websites for',
+      heroTitleAccent: 'brands',
+      heroTitleEnd: 'few people know yet.',
       heroLead:
-        'Frontend developer working remotely. I design and build fast, accessible and polished web apps with React and TypeScript.',
-      viewProjects: 'View projects',
+        "First I show a ready concept of your brand's website — you look, click around and only then decide whether to buy. Design, code and launch without agencies or markups.",
+      getConcept: 'Get a website concept',
+      viewProjects: 'View concepts',
       writeMe: 'Get in touch',
-      marqueeLabel: 'Technologies',
-      aboutEyebrow: 'About me',
-      aboutTitle: 'A developer who thinks about the product',
+      marqueeLabel: 'What I do and what matters',
+      aboutEyebrow: 'About',
+      aboutTitle: 'A developer who shows the result first',
       aboutLead:
-        "I don't just turn designs into code — I help make the product clearer and faster.",
+        'I do not sell promises — I show a ready website for your brand and let you decide with no pressure.',
+      aboutSign: 'Yury Kotok · you talk to me directly, no managers',
       experienceEyebrow: 'Experience',
       experienceTitle: 'Five years of product development',
       experienceLead: 'From landing page markup to interfaces with live demos and analytics.',
@@ -1456,10 +2310,10 @@ export const siteContent: Record<Language, SiteContent> = {
       skillsTitle: 'Tools I work with every day',
       skillsLead:
         'I pick tools for the job, not the other way around — from prototype to production.',
-      projectsEyebrow: 'Projects',
-      projectsTitle: "A few projects I'm proud of",
+      projectsEyebrow: 'Work',
+      projectsTitle: 'Projects you can open right now',
       projectsLead:
-        'From analytics dashboards to design systems. Every project is about a real problem and a measurable result.',
+        'Live demos and real problems: from analytics dashboards to stores and services. Click around each one.',
       demo: 'Live demo',
       code: 'Source',
       caseCta: 'Case study',
@@ -1469,16 +2323,16 @@ export const siteContent: Record<Language, SiteContent> = {
       caseResult: 'The result',
       caseClose: 'Close case study',
       contactEyebrow: 'Contact',
-      contactTitle: "Let's build something great",
+      contactTitle: 'Tell me about your brand — I will send a concept',
       contactLead:
-        "I'm open to new projects and interesting challenges. I reply within one business day.",
+        'Write a few words about the task. I will reply with brief questions or a first concept sketch. I answer within one business day.',
       telegramCta: 'Message me on Telegram',
       formName: 'Name',
       formEmail: 'Email',
       formMessage: 'Message',
       formNamePlaceholder: 'What should I call you?',
       formEmailPlaceholder: 'you@example.com',
-      formMessagePlaceholder: 'A few words about the task, timeline and budget',
+      formMessagePlaceholder: 'A few words about the brand, task and timing',
       formSubmit: 'Send message',
       formSending: 'Sending…',
       formSuccess: 'Message sent. I will reply within one business day.',
@@ -1490,6 +2344,8 @@ export const siteContent: Record<Language, SiteContent> = {
       formEmailInvalid: 'Check the email address',
       formMessageShort: 'At least 10 characters',
       formOr: 'or',
+      formPackage: 'What do you need?',
+      formPackageUndecided: 'Not sure yet — help me choose',
       footerMadeWith: 'Built with React + Vite',
       backToTop: 'Back to top',
       socialsLabel: 'Social profiles',

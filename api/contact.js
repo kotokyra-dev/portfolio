@@ -38,13 +38,17 @@ function readBody(body) {
   return body
 }
 
-function buildTelegramText({ name, email, message, locale }) {
-  const title = locale === 'en' ? 'New portfolio message' : 'Новое сообщение с портфолио'
+function buildTelegramText({ name, email, message, locale, pkg }) {
+  const title = locale === 'en' ? 'New website enquiry' : 'Новая заявка с сайта'
+  const packageLine = pkg
+    ? `<b>${locale === 'en' ? 'Needs' : 'Нужно'}:</b> ${escapeHtml(pkg)}`
+    : null
   return [
     `📩 <b>${title}</b>`,
     '',
     `<b>Имя:</b> ${escapeHtml(name)}`,
     `<b>Email:</b> ${escapeHtml(email)}`,
+    ...(packageLine ? [packageLine] : []),
     `<b>Язык:</b> ${locale === 'en' ? 'EN' : 'RU'}`,
     '',
     escapeHtml(message),
@@ -53,7 +57,7 @@ function buildTelegramText({ name, email, message, locale }) {
   ].join('\n')
 }
 
-async function sendToTelegram({ name, email, message, locale }) {
+async function sendToTelegram({ name, email, message, locale, pkg }) {
   const token = process.env.BOT_TOKEN
   if (!token) return { ok: false, reason: 'no_bot_token' }
   const chatId = process.env.CONTACT_CHAT_ID || DEFAULT_CHAT_ID
@@ -62,7 +66,7 @@ async function sendToTelegram({ name, email, message, locale }) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: buildTelegramText({ name, email, message, locale }),
+      text: buildTelegramText({ name, email, message, locale, pkg }),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
     }),
@@ -75,13 +79,13 @@ async function sendToTelegram({ name, email, message, locale }) {
   return { ok: true, via: 'telegram' }
 }
 
-async function sendToResend({ name, email, message, locale }) {
+async function sendToResend({ name, email, message, locale, pkg }) {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { ok: false, reason: 'no_resend_key' }
 
   const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO_EMAIL
   const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM_EMAIL
-  const subject = locale === 'en' ? `Portfolio message from ${name}` : `Сообщение с портфолио от ${name}`
+  const subject = locale === 'en' ? `Website enquiry from ${name}` : `Заявка с сайта от ${name}`
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -97,6 +101,7 @@ async function sendToResend({ name, email, message, locale }) {
       html: `
         <h2>${escapeHtml(subject)}</h2>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        ${pkg ? `<p><strong>Package:</strong> ${escapeHtml(pkg)}</p>` : ''}
         <p><strong>Locale:</strong> ${locale}</p>
         <hr />
         <p style="white-space: pre-wrap">${escapeHtml(message)}</p>
@@ -124,6 +129,7 @@ export default async function handler(request, response) {
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const honeypot = typeof body.company === 'string' ? body.company.trim() : ''
   const locale = body.locale === 'en' ? 'en' : 'ru'
+  const pkg = typeof body.package === 'string' ? body.package.trim().slice(0, 120) : ''
 
   // Спам-боты заполняют скрытое поле — отвечаем успехом, но ничего не отправляем.
   if (honeypot) return response.status(200).json({ ok: true })
@@ -136,7 +142,7 @@ export default async function handler(request, response) {
     return response.status(400).json({ error: 'too_long' })
   }
 
-  const payload = { name, email, message, locale }
+  const payload = { name, email, message, locale, pkg }
   const attempts = []
 
   // 1) Основной канал — Telegram (заявка приходит сразу в чат владельца)

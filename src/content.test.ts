@@ -119,4 +119,170 @@ describe('siteContent', () => {
       expect(profile.telegram.startsWith('https://t.me/')).toBe(true)
     }
   })
+
+  it('keeps process, services, concepts, comparison and FAQ in sync', () => {
+    const { ru, en } = siteContent
+
+    expect(ru.process.steps.map((step) => step.step)).toEqual(
+      en.process.steps.map((step) => step.step),
+    )
+    expect(ru.process.promise.points.length).toBe(en.process.promise.points.length)
+
+    expect(ru.services.plans.map((plan) => plan.id)).toEqual(['landing', 'brand', 'shop'])
+    expect(en.services.plans.map((plan) => plan.id)).toEqual(
+      ru.services.plans.map((plan) => plan.id),
+    )
+    expect(ru.services.plans.filter((plan) => plan.highlight)).toHaveLength(1)
+    expect(en.services.plans.filter((plan) => plan.highlight)).toHaveLength(1)
+
+    expect(ru.services.includes.map((item) => item.icon)).toEqual(
+      en.services.includes.map((item) => item.icon),
+    )
+
+    expect(ru.services.fit.questions.map((question) => question.id)).toEqual([
+      'need',
+      'materials',
+      'timing',
+    ])
+    expect(en.services.fit.questions.map((question) => question.id)).toEqual(
+      ru.services.fit.questions.map((question) => question.id),
+    )
+    for (const question of [...ru.services.fit.questions, ...en.services.fit.questions]) {
+      expect(question.options.length).toBeGreaterThanOrEqual(2)
+    }
+
+    expect(ru.concepts.items.map((item) => item.id)).toEqual(['coffee', 'barber', 'fashion'])
+    expect(en.concepts.items.map((item) => item.id)).toEqual(
+      ru.concepts.items.map((item) => item.id),
+    )
+    expect(ru.concepts.items.map((item) => item.plan)).toEqual(['landing', 'brand', 'shop'])
+    expect(en.concepts.items.map((item) => item.plan)).toEqual(
+      ru.concepts.items.map((item) => item.plan),
+    )
+
+    expect(ru.comparison.cards.map((card) => card.id)).toEqual(['agency', 'builder', 'me'])
+    expect(en.comparison.cards.map((card) => card.id)).toEqual(
+      ru.comparison.cards.map((card) => card.id),
+    )
+    expect(ru.comparison.cards.filter((card) => card.highlight)).toHaveLength(1)
+
+    expect(ru.faq.items.length).toBeGreaterThanOrEqual(6)
+    expect(en.faq.items.length).toBe(ru.faq.items.length)
+    expect(ru.marquee.length).toBe(en.marquee.length)
+    expect(ru.heroChips.length).toBe(3)
+    expect(en.heroChips.length).toBe(ru.heroChips.length)
+  })
+
+  it('fills every new block with non-empty content', () => {
+    const nonEmpty = (value: string, label: string) => {
+      expect(value.trim(), label).not.toBe('')
+    }
+
+    for (const language of languages) {
+      const content = siteContent[language]
+      const prefix = `${language}`
+
+      expect(content.marquee.length).toBeGreaterThan(0)
+      content.marquee.forEach((item, index) => nonEmpty(item, `${prefix}.marquee[${index}]`))
+      content.heroChips.forEach((chip, index) => nonEmpty(chip, `${prefix}.heroChips[${index}]`))
+
+      expect(content.process.steps).toHaveLength(4)
+      content.process.steps.forEach((step, index) => {
+        nonEmpty(step.step, `${prefix}.process.steps[${index}].step`)
+        nonEmpty(step.title, `${prefix}.process.steps[${index}].title`)
+        nonEmpty(step.text, `${prefix}.process.steps[${index}].text`)
+        nonEmpty(step.meta, `${prefix}.process.steps[${index}].meta`)
+      })
+      const promise = content.process.promise
+      for (const key of ['eyebrow', 'title', 'text', 'cta', 'note'] as const) {
+        nonEmpty(promise[key], `${prefix}.process.promise.${key}`)
+      }
+      expect(promise.points.length).toBeGreaterThan(0)
+      promise.points.forEach((point, index) =>
+        nonEmpty(point, `${prefix}.process.promise.points[${index}]`),
+      )
+
+      const { services } = content
+      nonEmpty(services.eyebrow, `${prefix}.services.eyebrow`)
+      nonEmpty(services.title, `${prefix}.services.title`)
+      nonEmpty(services.lead, `${prefix}.services.lead`)
+      nonEmpty(services.note, `${prefix}.services.note`)
+      expect(services.plans).toHaveLength(3)
+      services.plans.forEach((plan, index) => {
+        for (const key of ['name', 'tagline', 'description', 'terms', 'priceNote', 'cta'] as const) {
+          nonEmpty(plan[key], `${prefix}.services.plans[${index}].${key}`)
+        }
+        expect(plan.features.length, `${prefix}.services.plans[${index}].features`).toBeGreaterThan(0)
+        plan.features.forEach((feature, featureIndex) =>
+          nonEmpty(feature, `${prefix}.services.plans[${index}].features[${featureIndex}]`),
+        )
+      })
+      expect(services.includes).toHaveLength(6)
+      services.includes.forEach((item, index) => {
+        nonEmpty(item.title, `${prefix}.services.includes[${index}].title`)
+        nonEmpty(item.text, `${prefix}.services.includes[${index}].text`)
+      })
+
+      const { fit } = services
+      for (const key of ['eyebrow', 'title', 'lead', 'empty', 'resultLabel', 'resultPrice', 'resultIncluded', 'cta'] as const) {
+        nonEmpty(fit[key], `${prefix}.services.fit.${key}`)
+      }
+      fit.questions.forEach((question, index) => {
+        nonEmpty(question.question, `${prefix}.services.fit.questions[${index}].question`)
+        question.options.forEach((option, optionIndex) => {
+          nonEmpty(option.value, `${prefix}.fit.questions[${index}].options[${optionIndex}].value`)
+          nonEmpty(option.label, `${prefix}.fit.questions[${index}].options[${optionIndex}].label`)
+        })
+      })
+      for (const key of ['ready', 'idea'] as const) {
+        nonEmpty(fit.materials[key], `${prefix}.services.fit.materials.${key}`)
+        expect(fit.points[key].length, `${prefix}.services.fit.points.${key}`).toBeGreaterThan(0)
+        fit.points[key].forEach((point, index) =>
+          nonEmpty(point, `${prefix}.services.fit.points.${key}[${index}]`),
+        )
+      }
+      for (const key of ['asap', 'month', 'explore'] as const) {
+        nonEmpty(fit.timing[key], `${prefix}.services.fit.timing.${key}`)
+      }
+
+      const { concepts } = content
+      for (const key of ['eyebrow', 'title', 'lead', 'note', 'modalEyebrow', 'modalCtaText', 'modalCta', 'modalNote', 'closeLabel', 'loading'] as const) {
+        nonEmpty(concepts[key], `${prefix}.concepts.${key}`)
+      }
+      expect(concepts.items).toHaveLength(3)
+      concepts.items.forEach((item, index) => {
+        for (const key of ['brand', 'category', 'tagline', 'description', 'cta'] as const) {
+          nonEmpty(item[key], `${prefix}.concepts.items[${index}].${key}`)
+        }
+        expect(item.features.length, `${prefix}.concepts.items[${index}].features`).toBeGreaterThan(0)
+        item.features.forEach((feature, featureIndex) =>
+          nonEmpty(feature, `${prefix}.concepts.items[${index}].features[${featureIndex}]`),
+        )
+      })
+
+      const { comparison } = content
+      for (const key of ['eyebrow', 'title', 'lead', 'note'] as const) {
+        nonEmpty(comparison[key], `${prefix}.comparison.${key}`)
+      }
+      expect(comparison.cards).toHaveLength(3)
+      comparison.cards.forEach((card, index) => {
+        nonEmpty(card.name, `${prefix}.comparison.cards[${index}].name`)
+        nonEmpty(card.tagline, `${prefix}.comparison.cards[${index}].tagline`)
+        expect(card.rows.length, `${prefix}.comparison.cards[${index}].rows`).toBeGreaterThan(0)
+        card.rows.forEach((row, rowIndex) => {
+          nonEmpty(row.label, `${prefix}.comparison.cards[${index}].rows[${rowIndex}].label`)
+          nonEmpty(row.value, `${prefix}.comparison.cards[${index}].rows[${rowIndex}].value`)
+        })
+      })
+
+      const { faq } = content
+      for (const key of ['eyebrow', 'title', 'lead'] as const) {
+        nonEmpty(faq[key], `${prefix}.faq.${key}`)
+      }
+      faq.items.forEach((item, index) => {
+        nonEmpty(item.q, `${prefix}.faq.items[${index}].q`)
+        nonEmpty(item.a, `${prefix}.faq.items[${index}].a`)
+      })
+    }
+  })
 })

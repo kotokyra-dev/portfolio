@@ -1,13 +1,13 @@
 {
-  "name": "Yury Kotok — Frontend Developer",
+  "name": "Yury Kotok — сайты для брендов",
   "short_name": "Yury Kotok",
-  "description": "Портфолио фронтенд-разработчика: React, TypeScript, быстрые и доступные интерфейсы.",
+  "description": "Сайты для брендов, о которых пока мало кто знает: готовый концепт бренда до оплаты. React, TypeScript, Lighthouse 95+.",
   "lang": "ru",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f6fa",
-  "theme_color": "#5b4bf5",
+  "background_color": "#f3f2ee",
+  "theme_color": "#0c0c11",
   "icons": [
     {
       "src": "/icons/icon-192.png",

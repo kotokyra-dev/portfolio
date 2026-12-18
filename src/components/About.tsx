@@ -20,6 +20,7 @@ export function About() {
             {profile.about.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
+            <p className="about__sign">{ui.aboutSign}</p>
           </Reveal>
 
           <div className="facts">

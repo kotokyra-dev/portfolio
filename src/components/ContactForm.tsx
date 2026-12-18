@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useLanguage } from '../i18n/context'
 import { trackEvent } from '../lib/analytics'
+import { selectPackage, usePackage, type PackageSelection } from '../lib/packageStore'
 import { validateContact, type ContactErrors, type ContactValues } from '../lib/validate'
 import { ArrowUpRightIcon, MailIcon } from './icons'
 
@@ -10,11 +11,16 @@ const emptyValues: ContactValues = { name: '', email: '', message: '' }
 
 export function ContactForm() {
   const { content, language } = useLanguage()
-  const { ui, profile } = content
+  const { ui, profile, services } = content
+  // Пакет могли выбрать в карточке тарифа, в квизе или в окне концепта.
+  const pkg = usePackage()
   const [values, setValues] = useState<ContactValues>(emptyValues)
   const [errors, setErrors] = useState<ContactErrors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [company, setCompany] = useState('')
+
+  const packageName =
+    pkg === 'undecided' ? '' : (services.plans.find((plan) => plan.id === pkg)?.name ?? '')
 
   const errorText: Record<string, string> = {
     required: ui.formRequired,
@@ -29,6 +35,10 @@ export function ContactForm() {
     if (status === 'error') setStatus('idle')
   }
 
+  const onPackageChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    selectPackage(event.target.value as PackageSelection, 'form')
+  }
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const found = validateContact(values)
@@ -40,13 +50,24 @@ export function ContactForm() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, company, locale: language }),
+        body: JSON.stringify({
+          ...values,
+          package: packageName,
+          packageId: pkg,
+          company,
+          locale: language,
+        }),
       })
       if (!response.ok) throw new Error(`Request failed: ${response.status}`)
       const data = await response.json().catch(() => null)
-      trackEvent('contact_submit', { via: data?.via ?? 'unknown', locale: language })
+      trackEvent('contact_submit', {
+        via: data?.via ?? 'unknown',
+        locale: language,
+        package: pkg,
+      })
       setStatus('success')
       setValues(emptyValues)
+      selectPackage('undecided', 'form_reset')
     } catch {
       setStatus('error')
     }
@@ -54,14 +75,16 @@ export function ContactForm() {
 
   // Запасной путь: если сервер недоступен — открываем чат в Telegram с готовым текстом.
   const telegramFallback = () => {
-    const text = [
+    const lines = [
       language === 'en' ? 'Hi Yury!' : 'Привет, Юрий!',
       language === 'en' ? `My name is ${values.name}.` : `Меня зовут ${values.name}.`,
       language === 'en' ? `My email: ${values.email}` : `Мой email: ${values.email}`,
-      '',
-      values.message,
-    ].join('\n')
-    return `${profile.telegram}?text=${encodeURIComponent(text)}`
+    ]
+    if (packageName) {
+      lines.push(language === 'en' ? `I need: ${packageName}` : `Мне нужно: ${packageName}`)
+    }
+    lines.push('', values.message)
+    return `${profile.telegram}?text=${encodeURIComponent(lines.join('\n'))}`
   }
 
   if (status === 'success') {
@@ -126,6 +149,25 @@ export function ContactForm() {
       </div>
 
       <label className="contact-field">
+        <span className="contact-field__label">{ui.formPackage}</span>
+        <span className="contact-select">
+          <select
+            className="contact-field__input contact-field__input--select"
+            name="package"
+            value={pkg}
+            onChange={onPackageChange}
+          >
+            <option value="undecided">{ui.formPackageUndecided}</option>
+            {services.plans.map((plan) => (
+              <option value={plan.id} key={plan.id}>
+                {plan.name} · {plan.terms}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+
+      <label className="contact-field">
         <span className="contact-field__label">{ui.formMessage}</span>
         <textarea
           className="contact-field__input contact-field__input--area"
@@ -169,7 +211,11 @@ export function ContactForm() {
             {ui.formError}{' '}
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
           </p>
-          <a className="btn btn--ghost btn--sm" href={telegramFallback()} onClick={() => trackEvent('telegram_click', { place: 'form_fallback' })}>
+          <a
+            className="btn btn--ghost btn--sm"
+            href={telegramFallback()}
+            onClick={() => trackEvent('telegram_click', { place: 'form_fallback' })}
+          >
             {ui.formFallback}
           </a>
           <p className="contact-form__privacy">{ui.formFallbackHint}</p>

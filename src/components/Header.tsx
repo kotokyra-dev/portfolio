@@ -12,20 +12,25 @@ type HeaderProps = {
   onToggleTheme: () => void
 }
 
+/** На hero ни одна ссылка не активна: «home» нужен только как точка отсчёта. */
+const spyIds = ['home', ...sectionIds]
+
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const { language, content, setLanguage } = useLanguage()
   const { nav, profile, ui } = content
   const { route } = useRoute()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const active = useScrollSpy(sectionIds, 96, route.name)
+  const active = useScrollSpy(spyIds, 96, route.name)
 
   const homePath = buildPath(language, '/')
   const blogPath = buildPath(language, '/blog')
   const botPath = buildPath(language, '/bot')
   const current =
     route.name === 'home'
-      ? active
+      ? active === 'home'
+        ? ''
+        : active
       : route.name === 'blog' || route.name === 'post'
         ? 'blog'
         : route.name === 'bot'
@@ -126,7 +131,10 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           <a
             className="btn btn--primary btn--sm header__cta"
             href={`${homePath}#contact`}
-            onClick={() => trackEvent('cta_click', { place: 'header', target: 'contact' })}
+            onClick={() => {
+              trackEvent('cta_click', { place: 'header', target: 'contact' })
+              trackEvent('get_concept', { place: 'header' })
+            }}
           >
             {ui.contactCta}
           </a>
