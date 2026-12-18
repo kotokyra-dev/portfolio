@@ -3006,8 +3006,93 @@
 }
 
 /* =========================================================
-   Концепты брендов
+   Панель сайтов: горизонтальная прокрутка
    ========================================================= */
+ .sites-preview {
+   position: relative;
+   overflow-x: auto;
+   overflow-y: hidden;
+   scroll-snap-type: x mandatory;
+   -webkit-overflow-scrolling: touch;
+   padding: clamp(24px, 4vw, 32px) 0;
+ }
+
+.sites-preview::-webkit-scrollbar {
+  height: 6px;
+  background: var(--chip-bg);
+}
+
+.sites-preview::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 20px;
+}
+
+.sites-preview__track {
+  display: flex;
+  gap: clamp(12px, 2vw, 20px);
+  padding-bottom: clamp(12px, 2vw, 16px);
+  scroll-snap-stop: always;
+}
+
+.sites-preview__card {
+  flex: 0 0 auto;
+  width: min(260px, 100%);
+  scroll-snap-align: start;
+  margin-bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sites-preview__card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.sites-preview__card--coffee .concept-card__bar {
+  border-color: rgba(43, 28, 20, 0.12);
+}
+
+.sites-preview__card--barber .concept-card__bar {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.sites-preview__card--fashion .concept-card__bar {
+  border-color: rgba(30, 28, 25, 0.13);
+}
+
+.sites-preview__title {
+  margin-bottom: clamp(12px, 2vw, 16px);
+  font-size: clamp(14px, 1.8vw, 16px);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sites-preview__loadmore {
+  display: block;
+  text-align: center;
+  margin-top: clamp(12px, 2vw, 16px);
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sites-preview__loadmore:hover {
+  background: var(--chip-bg);
+}
 
 .concepts__grid {
   display: grid;
